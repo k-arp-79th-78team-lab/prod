@@ -31,6 +31,7 @@ body {
 button,
 input {
   font: inherit;
+  touch-action: manipulation;
 }
 
 .content {
@@ -61,6 +62,7 @@ input#pid {
   appearance: none;
   border: none;
   border-radius: 999px;
+  min-height: 44px;
   padding: 14px 22px;
   background-color: #222;
   color: #fff;
@@ -169,6 +171,11 @@ input#pid {
   padding: 12px 16px;
 }
 
+.answer-page.quiz-active #quiz {
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
 .answer-page.quiz-active .content h1,
 .answer-page.quiz-active #condition-status,
 .answer-page.quiz-active .content > p:not(#condition-status),
@@ -239,10 +246,12 @@ input#pid {
   }
 
   .answer-page .choices-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 3px;
   }
 
   .answer-page .choicebox {
+    min-height: 0;
     padding: 3px 1px;
     font-size: 0.72rem;
   }
@@ -252,6 +261,39 @@ input#pid {
     height: 10px;
     margin-right: 2px;
     border-width: 1px;
+  }
+
+  .answer-page.quiz-active {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .answer-page.quiz-active .content {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 8px 10px;
+  }
+
+  .answer-page #quiz:not(.hidden) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(10, minmax(0, 1fr));
+    flex: 1;
+    overflow: hidden;
+  }
+
+  .answer-page .question-block {
+    overflow: hidden;
+  }
+
+  .answer-page.quiz-active #finish {
+    position: static;
+    min-height: 44px;
+    margin: 4px 0 0;
+    z-index: auto;
   }
 }
 

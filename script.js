@@ -215,7 +215,7 @@ function showState(stateName) {
   setVisible(startButton, stateName === 'start');
   setVisible(quizDiv, stateName === 'quiz');
   setVisible(finishButton, stateName === 'quiz' || stateName === 'finish');
-  setVisible(orientationWarning, stateName !== 'quiz' && stateName !== 'finish');
+  setVisible(orientationWarning, false);
 
   if (stateName === 'pid') {
     pidInput?.focus();
