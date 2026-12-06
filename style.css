@@ -236,7 +236,38 @@ input#pid {
   padding: 8px 18px;
 }
 
-@media (max-width: 600px) and (orientation: portrait) {
+@media (min-width: 601px) {
+  .answer-page.quiz-active {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .answer-page.quiz-active .content {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .answer-page.quiz-active #quiz {
+    touch-action: none;
+    overscroll-behavior: none;
+  }
+
+  .answer-page #quiz:not(.hidden) {
+    overflow: hidden;
+  }
+
+  .answer-page .question-block {
+    overflow: hidden;
+  }
+}
+
+@media (max-width: 600px), (hover: none) and (pointer: coarse) and (max-height: 500px) {
+  .answer-page.quiz-active #quiz {
+    touch-action: pan-y;
+    overscroll-behavior: auto;
+  }
+
   .answer-page #quiz:not(.hidden) {
     gap: 6px;
   }
@@ -264,29 +295,35 @@ input#pid {
   }
 
   .answer-page.quiz-active {
-    height: 100vh;
-    height: 100dvh;
-    min-height: 0;
-    overflow: hidden;
+    display: block;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-y: auto;
   }
 
   .answer-page.quiz-active .content {
-    height: 100%;
-    min-height: 0;
-    overflow: hidden;
+    height: auto;
+    min-height: calc(100dvh - 72px);
+    overflow: visible;
     padding: 8px 10px;
   }
 
   .answer-page #quiz:not(.hidden) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(10, minmax(0, 1fr));
-    flex: 1;
-    overflow: hidden;
+    grid-template-rows: repeat(10, minmax(96px, auto));
+    flex: none;
+    overflow: visible;
   }
 
   .answer-page .question-block {
-    overflow: hidden;
+    min-height: 96px;
+    overflow: visible;
+  }
+
+  .answer-page .choices-row {
+    min-height: 56px;
   }
 
   .answer-page.quiz-active #finish {
