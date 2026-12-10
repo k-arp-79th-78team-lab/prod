@@ -108,8 +108,8 @@ def test_submit_stores_only_first_display_name_character(tmp_path, monkeypatch):
     assert response.status_code == 200
     assert saved_records[0]['displayName'] == '山'
     assert saved_records[0]['learnType'] == 'analog'
-    assert saved_records[0]['answerType'] == 'analog'
-    assert saved_records[0]['condition'] == 'analog_learn_analog_answer'
+    assert 'answerType' not in saved_records[0]
+    assert 'condition' not in saved_records[0]
     assert sheet_records[0]['displayName'] == '山'
 
 
@@ -204,7 +204,7 @@ def test_shuffle_choices_requires_admin_auth(monkeypatch):
     assert response.status_code == 401
 
 
-def test_append_to_sheet_preserves_original_columns(monkeypatch):
+def test_append_to_sheet_writes_learn_type_columns(monkeypatch):
     class DummySheet:
         def append_row(self, row):
             self.row = row
@@ -216,8 +216,6 @@ def test_append_to_sheet_preserves_original_columns(monkeypatch):
         'participantId': '123',
         'displayName': '山田太郎',
         'learnType': 'analog',
-        'answerType': 'digital',
-        'condition': 'analog_learn_digital_answer',
         'totalTimeSec': 12.5,
         'totalCorrect': 3,
         'timestamp': '2026-09-29T00:00:00Z',
@@ -226,7 +224,7 @@ def test_append_to_sheet_preserves_original_columns(monkeypatch):
 
     assert result is True
     assert sheet.row == [
-        '123', '山', 'analog', 'digital', 3, 12.5,
+        '123', '山', 'analog', 3, 12.5,
         '2026-09-29T00:00:00Z', '[]'
     ]
 
@@ -236,8 +234,6 @@ def test_download_csv_includes_display_name_after_participant_id(tmp_path, monke
         'participantId': '123',
         'displayName': '山田太郎',
         'learnType': 'analog',
-        'answerType': 'analog',
-        'condition': 'control',
         'totalTimeSec': 10,
         'totalCorrect': 1,
         'questions': [{

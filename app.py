@@ -58,15 +58,17 @@ def sanitize_result_records(records):
         for record in records:
             if isinstance(record, dict):
                 record['displayName'] = first_display_name_character(record.get('displayName'))
+                record.pop('answerType', None)
+                record.pop('condition', None)
     return records
 
 
 def get_participant_condition(participant_id):
     """参加者IDから実験条件を返します。"""
     if 1 <= participant_id <= 49 or 100 <= participant_id <= 199:
-        return 'analog', 'analog'
+        return 'analog'
     if 50 <= participant_id <= 99 or 200 <= participant_id <= 299:
-        return 'digital', 'digital'
+        return 'digital'
     return None
 
 
@@ -416,7 +418,6 @@ def append_to_sheet(data):
             data.get('participantId', ''),
             first_display_name_character(data.get('displayName')),
             data.get('learnType', ''),
-            data.get('answerType', ''),
             data.get('totalCorrect', ''),
             data.get('totalTimeSec', ''),
             data.get('timestamp', ''),
@@ -644,6 +645,9 @@ def submit():
     if not isinstance(data, dict):
         return jsonify({'status': 'error', 'message': '回答データが不正です。'}), 400
 
+    data.pop('answerType', None)
+    data.pop('condition', None)
+
     if str(data.get('participantId') or '').strip() != assigned_id:
         return jsonify({'status': 'error', 'message': '参加者IDがログイン情報と一致しません。'}), 403
 
@@ -656,11 +660,9 @@ def submit():
     if not condition_info:
         return jsonify({'status': 'error', 'message': '参加者IDの条件を確認できません。'}), 403
 
-    learn_type, answer_type = condition_info
+    learn_type = condition_info
     data['participantId'] = assigned_id
     data['learnType'] = learn_type
-    data['answerType'] = answer_type
-    data['condition'] = f'{learn_type}_learn_{answer_type}_answer'
     data['displayName'] = first_display_name_character(
         decoded_token.get('name') or decoded_token.get('displayName')
     )
@@ -713,7 +715,7 @@ def download_csv():
     writer = csv_writer(output)
 
     writer.writerow([
-        'participantId', 'displayName', 'learnType', 'answerType', 'condition', 'totalTimeSec', 'totalCorrect',
+        'participantId', 'displayName', 'learnType', 'totalTimeSec', 'totalCorrect',
         'questionId', 'questionText', 'correctAnswer', 'participantAnswer', 'correct', 'timeSec', 'timestamp'
     ])
 
@@ -723,8 +725,6 @@ def download_csv():
                 entry.get('participantId', ''),
                 first_display_name_character(entry.get('displayName')),
                 entry.get('learnType', ''),
-                entry.get('answerType', ''),
-                entry.get('condition', ''),
                 entry.get('totalTimeSec', ''),
                 entry.get('totalCorrect', ''),
                 question.get('id', ''),

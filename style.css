@@ -123,11 +123,28 @@ input#pid {
 }
 
 .checkFrame {
+  position: relative;
   width: 20px;
   height: 20px;
   border: 2px solid rgb(33, 33, 33);
   margin-right: 10px;
   flex-shrink: 0;
+}
+
+.choicebox.selected .checkFrame {
+  background-color: rgb(33, 33, 33);
+}
+
+.choicebox.selected .checkFrame::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 1px;
+  width: 6px;
+  height: 11px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
 }
 
 .choiceText {
@@ -292,6 +309,14 @@ input#pid {
     height: 10px;
     margin-right: 2px;
     border-width: 1px;
+  }
+
+  .answer-page .choicebox.selected .checkFrame::after {
+    left: 2px;
+    top: 0;
+    width: 3px;
+    height: 6px;
+    border-width: 0 1px 1px 0;
   }
 
   .answer-page.quiz-active {

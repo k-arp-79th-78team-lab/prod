@@ -93,8 +93,6 @@ const QUESTIONS = [
 
 let participantId = null;
 let learnType = null;
-let answerType = null;
-let condition = null;
 let quiz = [];
 let results = [];
 let startTimes = {};
@@ -169,10 +167,10 @@ function isValidPid(value) {
 
 function getConditionFormID(pid) { //条件を決める
   const id = Number(pid);
-  if (id >= 1 && id <= 49) return { learnType: 'analog', answerType: 'analog' }; //1~100は試験用のpid
-  if (id >= 50 && id <= 99) return { learnType: 'digital', answerType: 'digital' };
-  if (id >= 100 && id <= 199) return { learnType: 'analog', answerType: 'analog' }; //ここからが本番用
-  if (id >= 200 && id <= 299) return { learnType: 'digital', answerType: 'digital' };
+  if (id >= 1 && id <= 49) return { learnType: 'analog' }; //1~100は試験用のpid
+  if (id >= 50 && id <= 99) return { learnType: 'digital' };
+  if (id >= 100 && id <= 199) return { learnType: 'analog' }; //ここからが本番用
+  if (id >= 200 && id <= 299) return { learnType: 'digital' };
   return null;
 }
 
@@ -187,8 +185,6 @@ function setParticipantFromPid(pid) {
 
   participantId = normalized;
   learnType = conditionInfo.learnType;
-  answerType = conditionInfo.answerType;
-  condition = `${conditionInfo.learnType}_learn_${conditionInfo.answerType}_answer`;
   return true;
 }
 
@@ -217,19 +213,12 @@ function updateConditionStatus() {
     return;
   }
 
-  if (!participantId || !learnType || !answerType) {
+  if (!participantId || !learnType) {
     conditionStatus.textContent = 'ログイン後に割り当てられた参加者IDを読み込みます。';
     return;
   }
 
-  if (answerType === 'analog') {
-    conditionStatus.textContent = `割り当て済みID ${participantId} の条件: analog（回答開始後は終了画面へ進みます）。`;
-    return;
-  }
-
-  if (answerType === 'digital') {
-    conditionStatus.textContent = `割り当て済みID ${participantId} の条件: digital（回答開始後に問題が表示されます）。`;
-  }
+  conditionStatus.textContent = `割り当て済みID ${participantId} の条件: ${learnType}（回答開始後に問題が表示されます）。`;
 }
 
 function submitPid(value) {
@@ -367,14 +356,20 @@ function handleChoiceClick(button) {
   const elapsedSeconds = (Date.now() - startTimes[qid]) / 1000;
   const isCorrect = question ? value === question.correct : false;
 
-  results.push({
+  const answer = {
     id: qid,
     text: question ? question.text : '',
     correctAnswer: question ? question.correct : '',
     participantAnswer: value,
     correct: isCorrect,
     timeSec: elapsedSeconds
-  });
+  };
+  const existingResultIndex = results.findIndex((item) => item.id === qid);
+  if (existingResultIndex === -1) {
+    results.push(answer);
+  } else {
+    results[existingResultIndex] = answer;
+  }
 
   const questionBlock = button.closest('.question-block');
   if (!questionBlock) {
@@ -382,9 +377,9 @@ function handleChoiceClick(button) {
   }
 
   questionBlock.querySelectorAll('.choicebox').forEach((choiceItem) => {
-    choiceItem.style.pointerEvents = 'none';
-    choiceItem.classList.add('disabled');
-    choiceItem.setAttribute('aria-pressed', 'true');
+    const isSelected = choiceItem === button;
+    choiceItem.classList.toggle('selected', isSelected);
+    choiceItem.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
   });
 }
 
@@ -419,7 +414,7 @@ function setupChoiceHandlers() {
 }
 
 async function finishSession() {
-  if (!participantId || !learnType || !answerType) {
+  if (!participantId || !learnType) {
     alert('参加者情報が不足しています。ページをリロードしてください。');
     return;
   }
@@ -434,8 +429,6 @@ async function finishSession() {
     participantId,
     displayName,
     learnType,
-    answerType,
-    condition,
     totalTimeSec: (Date.now() - testStart) / 1000,
     totalCorrect: results.filter((item) => item.correct).length,
     questions: results,
@@ -495,33 +488,26 @@ function initPage() {
       const pidFromUrl = parsePidFromUrl();
       if (pidFromUrl && setParticipantFromPid(pidFromUrl)) {
         participantId = normalizePid(pidFromUrl);
-      } else if (hasPidFlow && (!answerType || !participantId || !learnType)) {
+      } else if (hasPidFlow && (!participantId || !learnType)) {
         alert('参加者IDを先に入力してください。');
         return;
-      } else if (!hasPidFlow && (!answerType || !participantId || !learnType)) {
+      } else if (!hasPidFlow && (!participantId || !learnType)) {
         alert('参加者IDが設定されていません。ログインし直してください。');
         return;
       }
 
       updateConditionStatus();
 
-      if (answerType === 'digital') {
-        try {
-          choiceShuffleSeed = await loadChoiceShuffleSeed();
-        } catch (error) {
-          alert(error.message || '選択肢設定を取得できませんでした。');
-          return;
-        }
+      try {
+        choiceShuffleSeed = await loadChoiceShuffleSeed();
+      } catch (error) {
+        alert(error.message || '選択肢設定を取得できませんでした。');
+        return;
       }
 
       results = [];
       testStart = Date.now();
       initializeQuiz();
-
-      if (answerType === 'analog') {
-        showState('finish');
-        return;
-      }
 
       showState('quiz');
       renderQuestions();
