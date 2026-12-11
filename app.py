@@ -297,19 +297,18 @@ def filter_registered_accounts(accounts):
 
 
 def assign_balanced_ids(register_emails):
-    """登録済みメールアドレスに 100〜199 と 200〜299 を均等にランダム割り当てします。"""
+    """登録済みメールアドレスに 100〜199 と 200〜299 をランダム割り当てします。"""
     if not register_emails:
         return {}
-
-    if len(register_emails) % 2 != 0:
-        raise ValueError('登録アカウント数が偶数でないため、均等割り当てできません。')
 
     shuffled_emails = list(register_emails)
     random.shuffle(shuffled_emails)
 
-    half = len(shuffled_emails) // 2
-    low_emails = shuffled_emails[:half]
-    high_emails = shuffled_emails[half:]
+    low_count = len(shuffled_emails) // 2
+    if len(shuffled_emails) % 2 and random.choice((False, True)):
+        low_count += 1
+    low_emails = shuffled_emails[:low_count]
+    high_emails = shuffled_emails[low_count:]
 
     low_ids = list(range(100, 200))
     high_ids = list(range(200, 300))
@@ -577,9 +576,6 @@ def admin_assign_ids():
     registered_accounts = load_registered_accounts()
     if not registered_accounts:
         return jsonify({'status': 'error', 'message': '登録済みアカウントがありません。'}), 400
-
-    if len(registered_accounts) % 2 != 0:
-        return jsonify({'status': 'error', 'message': '登録アカウント数が偶数でないため、均等割り当てできません。'}), 400
 
     assignments = assign_balanced_ids([account['email'] for account in registered_accounts])
     save_assignments(assignments)

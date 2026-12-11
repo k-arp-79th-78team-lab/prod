@@ -84,6 +84,47 @@ def test_register_account_stores_only_first_display_name_character(monkeypatch):
     assert saved_accounts[0][0]['displayName'] == '参'
 
 
+def test_assign_balanced_ids_supports_odd_registration_count(monkeypatch):
+    emails = [f'participant-{index}@example.com' for index in range(5)]
+    monkeypatch.setattr(app.random, 'choice', lambda choices: choices[1])
+
+    assignments = app.assign_balanced_ids(emails)
+
+    assert set(assignments) == set(emails)
+    assigned_ids = [int(value) for value in assignments.values()]
+    assert len(assigned_ids) == len(set(assigned_ids))
+    assert sum(100 <= value <= 199 for value in assigned_ids) == 3
+    assert sum(200 <= value <= 299 for value in assigned_ids) == 2
+
+
+def test_assign_balanced_ids_randomizes_which_condition_has_extra_participant(monkeypatch):
+    emails = [f'participant-{index}@example.com' for index in range(5)]
+    monkeypatch.setattr(app.random, 'choice', lambda choices: choices[0])
+
+    assignments = app.assign_balanced_ids(emails)
+
+    assigned_ids = [int(value) for value in assignments.values()]
+    assert sum(100 <= value <= 199 for value in assigned_ids) == 2
+    assert sum(200 <= value <= 299 for value in assigned_ids) == 3
+
+
+def test_admin_assign_ids_supports_odd_registration_count(monkeypatch):
+    accounts = [
+        {'email': f'participant-{index}@example.com', 'displayName': ''}
+        for index in range(3)
+    ]
+    saved_assignments = []
+    monkeypatch.setattr(app, 'verify_id_token', lambda: {'admin': True})
+    monkeypatch.setattr(app, 'load_registered_accounts', lambda: accounts)
+    monkeypatch.setattr(app, 'save_assignments', saved_assignments.append)
+
+    response = app.app.test_client().post('/admin/assign-ids')
+
+    assert response.status_code == 200
+    assert response.get_json()['status'] == 'ok'
+    assert len(saved_assignments[0]) == 3
+
+
 def test_submit_stores_only_first_display_name_character(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     sheet_records = []
